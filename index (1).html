@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Rack Panel | Servidores Next-Gen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1a, #030507);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Poppins', 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        /* Container principal com efeito de vidro e brilho */
+        .rack {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(18, 22, 32, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 1.6rem;
+            box-shadow: 0 30px 45px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(66, 153, 225, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .rack:hover {
+            border-color: rgba(0, 255, 170, 0.4);
+            box-shadow: 0 25px 40px -18px #00ffaa30;
+        }
+
+        /* Cabeçalho com brilho e status dinâmico */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.75rem;
+        }
+
+        .title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF, #9ec8ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title::before {
+            content: "🖥️";
+            font-size: 1.6rem;
+            background: none;
+            color: #6ee7ff;
+        }
+
+        .status-badge {
+            background: rgba(0, 255, 100, 0.12);
+            padding: 6px 12px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(124, 252, 0, 0.4);
+            color: #c0ffb0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: #7CFC00;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 6px #7CFC00;
+            animation: pulseGreen 1.4s infinite;
+        }
+
+        @keyframes pulseGreen {
+            0% { opacity: 0.4; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        /* Unidades (servidores) com design mais premium */
+        .unit {
+            background: rgba(28, 34, 48, 0.75);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            border-radius: 1.25rem;
+            padding: 0.9rem 1.2rem;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .unit:hover {
+            background: rgba(34, 42, 58, 0.9);
+            border-color: rgba(0, 230, 180, 0.6);
+            transform: translateX(4px) scale(1.01);
+        }
+
+        .label {
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .server-icon {
+            font-size: 1.3rem;
+            filter: drop-shadow(0 0 3px #00ccaa);
+        }
+
+        .server-name {
+            letter-spacing: 0.3px;
+            color: #eef4ff;
+        }
+
+        .lights {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .light {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #2c2f36;
+            transition: all 0.2s cubic-bezier(0.2, 1.2, 0.8, 1);
+            box-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+
+        .on {
+            background: #00ff88;
+            box-shadow: 0 0 12px #00ff88, 0 0 4px #00cc66;
+            animation: softGlow 1.2s infinite alternate;
+        }
+
+        .warn {
+            background: #ffcc33;
+            box-shadow: 0 0 10px #ffcc33, 0 0 3px #ffaa22;
+            animation: warnPulse 0.9s infinite;
+        }
+
+        .off {
+            background: #3a3f4e;
+            box-shadow: none;
+        }
+
+        @keyframes softGlow {
+            0% { box-shadow: 0 0 2px #00ff88; opacity: 0.9;}
+            100% { box-shadow: 0 0 14px #6effb0; opacity: 1;}
+        }
+
+        @keyframes warnPulse {
+            0% { background: #ffcc33; box-shadow: 0 0 2px #ffcc33;}
+            50% { background: #ffaa22; box-shadow: 0 0 16px #ffaa33;}
+            100% { background: #ffcc33; box-shadow: 0 0 5px #ffcc33;}
+        }
+
+        /* Botão elegante com gradiente e feedback */
+        button {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 12px 0;
+            border: none;
+            border-radius: 2rem;
+            background: linear-gradient(105deg, #0a5cfa, #0c6efd);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 8px 20px -8px #0a5cfa80;
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: linear-gradient(105deg, #0f6eff, #1a7aff);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px -10px #0a6effaa;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 5px 12px -5px #0a5cfa;
+        }
+
+        /* badges extras */
+        .rack-footer {
+            margin-top: 18px;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #6f7c91;
+            border-top: 1px dashed rgba(255,255,255,0.1);
+            padding-top: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .energy-metrics {
+            display: flex;
+            gap: 18px;
+        }
+
+        .metric {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* responsivo */
+        @media (max-width: 450px) {
+            .rack {
+                padding: 1.2rem;
+            }
+            .label {
+                font-size: 0.85rem;
+            }
+            .lights {
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="rack">
+    <div class="header">
+        <div class="title">
+            RACK PDU
+        </div>
+        <div class="status-badge">
+            <span>ONLINE • 4U ACTIVE</span>
+        </div>
+    </div>
+
+    <!-- Servidores dinâmicos com identificação e LEDs -->
+    <div id="serverList">
+        <!-- Os dados serão preenchidos via JS para facilitar manutenção e animações -->
+    </div>
+
+    <button id="toggleHealthBtn">
+        <span>⚡</span> SIMULAR FALHA / RECUPERAR
+    </button>
+
+    <div class="rack-footer">
+        <div class="energy-metrics">
+            <div class="metric">🔌 42V DC</div>
+            <div class="metric">🌡️ 38°C</div>
+        </div>
+        <div>🔒 RackMonitor v2.1</div>
+    </div>
+</div>
+
+<script>
+    // Configuração dos servidores com dados modernos e tipos
+    const serversData = [
+        { id: 0, name: "DB-NODE-01", role: "Database Cluster", status: "on", icon: "🗄️" },
+        { id: 1, name: "WEB-CORE-02", role: "Load Balancer", status: "on", icon: "🌐" },
+        { id: 2, name: "STORAGE-NAS", role: "SAN Array", status: "warn", icon: "💾" },
+        { id: 3, name: "AI-INFERENCE", role: "GPU Node", status: "on", icon: "🧠" }
+    ];
+
+    // Referência para o container
+    const container = document.getElementById('serverList');
+    let currentServers = [...serversData]; // cópia mutável
+
+    // Função para renderizar todos os servidores com design refinado
+    function renderRack() {
+        if (!container) return;
+        container.innerHTML = '';
+        currentServers.forEach(server => {
+            const unitDiv = document.createElement('div');
+            unitDiv.className = 'unit';
+            // Definir classe do LED de acordo com status
+            let ledClass = 'light ';
+            if (server.status === 'on') ledClass += 'on';
+            else if (server.status === 'warn') ledClass += 'warn';
+            else ledClass += 'off';
+
+            // Texto legível do status para pequeno detalhe extra
+            let statusLabel = '';
+            if (server.status === 'on') statusLabel = 'Operacional';
+            else if (server.status === 'warn') statusLabel = 'Atenção';
+            else statusLabel = 'Offline';
+
+            // Montagem do HTML interno com maior riqueza visual
+            unitDiv.innerHTML = `
+                <div class="label">
+                    <span class="server-icon">${server.icon}</span>
+                    <span class="server-name">${server.name}</span>
+                    <span style="font-size: 0.7rem; background: #1e2a3a; padding: 2px 8px; border-radius: 40px; color: #b9e2ff;">${server.role}</span>
+                </div>
+                <div class="lights">
+                    <div class="${ledClass}" title="Status: ${statusLabel}"></div>
+                    <span style="font-size: 0.7rem; font-family: monospace; letter-spacing:0.3px; color:#9aaec5;">${server.status === 'on' ? '● ACTIVE' : (server.status === 'warn' ? '⚠ DEGRADED' : '■ OFFLINE')}</span>
+                </div>
+            `;
+            container.appendChild(unitDiv);
+        });
+    }
+
+    // Função para simular falha / recuperação: alterna entre cenários interessantes
+    // Deixar mais bonito: alterna entre estados críticos mas mantendo um design inteligente.
+    // Inicialmente temos um servidor warn (storage). O botão vai causar um "evento simulado" 
+    // onde alterna entre modo crítico geral e recuperação total. 
+    let faultActive = false;  // estado global falso -> modo normal (como inicial)
+    
+    // Estado inicial (preserva o que definimos: node 2 warn, outros on)
+    function resetToOriginal() {
+        currentServers = [
+            { id: 0, name: "DB-NODE-01", role: "Database Cluster", status: "on", icon: "🗄️" },
+            { id: 1, name: "WEB-CORE-02", role: "Load Balancer", status: "on", icon: "🌐" },
+            { id: 2, name: "STORAGE-NAS", role: "SAN Array", status: "warn", icon: "💾" },
+            { id: 3, name: "AI-INFERENCE", role: "GPU Node", status: "on", icon: "🧠" }
+        ];
+        faultActive = false;
+        renderRack();
+        updateHeaderStatus();
+    }
+
+    // Simular falha generalizada (evento de pico) - design dramático mas elegante
+    function applyFailureScenario() {
+        currentServers = [
+            { id: 0, name: "DB-NODE-01", role: "Database Cluster", status: "warn", icon: "🗄️" },
+            { id: 1, name: "WEB-CORE-02", role: "Load Balancer", status: "off", icon: "🌐" },
+            { id: 2, name: "STORAGE-NAS", role: "SAN Array", status: "off", icon: "💾" },
+            { id: 3, name: "AI-INFERENCE", role: "GPU Node", status: "warn", icon: "🧠" }
+        ];
+        faultActive = true;
+        renderRack();
+        updateHeaderStatus();
+    }
+    
+    // Cenário de recuperação total (tudo online, brilho total)
+    function applyRecoveryScenario() {
+        currentServers = [
+            { id: 0, name: "DB-NODE-01", role: "Database Cluster", status: "on", icon: "🗄️" },
+            { id: 1, name: "WEB-CORE-02", role: "Load Balancer", status: "on", icon: "🌐" },
+            { id: 2, name: "STORAGE-NAS", role: "SAN Array", status: "on", icon: "💾" },
+            { id: 3, name: "AI-INFERENCE", role: "GPU Node", status: "on", icon: "🧠" }
+        ];
+        faultActive = false;
+        renderRack();
+        updateHeaderStatus();
+    }
+    
+    // Cenário de advertência elegante: um mix (estado "warning generalizado")
+    function applyWarnScenario() {
+        currentServers = [
+            { id: 0, name: "DB-NODE-01", role: "Database Cluster", status: "on", icon: "🗄️" },
+            { id: 1, name: "WEB-CORE-02", role: "Load Balancer", status: "warn", icon: "🌐" },
+            { id: 2, name: "STORAGE-NAS", role: "SAN Array", status: "warn", icon: "💾" },
+            { id: 3, name: "AI-INFERENCE", role: "GPU Node", status: "on", icon: "🧠" }
+        ];
+        faultActive = true; // estado "falha leve"
+        renderRack();
+        updateHeaderStatus();
+    }
+
+    // Atualiza o texto do badge do header para ficar dinâmico e informativo
+    function updateHeaderStatus() {
+        const badgeSpan = document.querySelector('.status-badge span');
+        if (!badgeSpan) return;
+        const total = currentServers.length;
+        const onlineCount = currentServers.filter(s => s.status === 'on').length;
+        const warnCount = currentServers.filter(s => s.status === 'warn').length;
+        const offlineCount = currentServers.filter(s => s.status === 'off').length;
+        
+        if (offlineCount === 0 && warnCount === 0) {
+            badgeSpan.innerHTML = `✨ FULL ACTIVE • ${onlineCount}/${total} OK ✨`;
+            // Mudar cor do badge se quiser
+            const badgeDiv = document.querySelector('.status-badge');
+            if(badgeDiv) badgeDiv.style.borderColor = "#7CFC00";
+        } 
+        else if (offlineCount > 0) {
+            badgeSpan.innerHTML = `⚠️ CRITICAL • ${offlineCount} OFFLINE • ${warnCount} WARN`;
+            const badgeDiv = document.querySelector('.status-badge');
+            if(badgeDiv) badgeDiv.style.borderColor = "#ff6666";
+        }
+        else if (warnCount > 0) {
+            badgeSpan.innerHTML = `🟡 DEGRADED • ${warnCount} warnings • ${onlineCount} active`;
+            const badgeDiv = document.querySelector('.status-badge');
+            if(badgeDiv) badgeDiv.style.borderColor = "#ffcc33";
+        } else {
+            badgeSpan.innerHTML = `🟢 ONLINE • ${onlineCount} unidades estáveis`;
+        }
+        
+        // Adicionar efeito sutil no título também opcional
+        const titleElem = document.querySelector('.title');
+        if(titleElem) {
+            if(offlineCount > 0) titleElem.style.textShadow = "0 0 3px #ff5555";
+            else if(warnCount > 0) titleElem.style.textShadow = "0 0 2px #ffcc55";
+            else titleElem.style.textShadow = "0 0 4px #00ffaa30";
+        }
+    }
+
+    // Função principal do botão: alternar entre 3 modos bonitos (ciclo elegante)
+    // Ao clicar, muda de estado: modo normal (original com 1 warn) -> falha crítica -> recuperação total -> modo advertência -> volta pro original.
+    // Mas para tornar mais interativo e "bonito", faremos um ciclo suave.
+    let cycleState = 0;  // 0: estado inicial (storage warn), 1: falha critica, 2: recuperação total, 3: warn generalizado.
+    
+    function cycleRackScenario() {
+        switch(cycleState) {
+            case 0:
+                // estado inicial já tem storage warn, mas garante que seja exatamente a base
+                resetToOriginal();  // isso força ao estado original com storage warn
+                cycleState = 1;
+                break;
+            case 1:
+                applyFailureScenario();   // dois offline, dois warn
+                cycleState = 2;
+                break;
+            case 2:
+                applyRecoveryScenario();  // tudo ON
+                cycleState = 3;
+                break;
+            case 3:
+                applyWarnScenario();      // dois warn, dois on
+                cycleState = 4;
+                break;
+            case 4:
+                resetToOriginal();        // retorna ao estado original
+                cycleState = 1;
+                break;
+            default:
+                resetToOriginal();
+                cycleState = 1;
+        }
+        // pequeno feedback visual no botão (texto dinâmico)
+        const btn = document.getElementById('toggleHealthBtn');
+        if(btn) {
+            if(cycleState === 2) btn.innerHTML = `<span>🔧</span> RECUPERANDO SISTEMA...`;
+            else if(cycleState === 1) btn.innerHTML = `<span>⚠️</span> SIMULAR FALHA CRÍTICA`;
+            else if(cycleState === 3) btn.innerHTML = `<span>🔄</span> MODO NORMAL + WARN`;
+            else if(cycleState === 4) btn.innerHTML = `<span>🛡️</span> RETORNAR AO ESTADO BASE`;
+            else btn.innerHTML = `<span>⚡</span> CICLO DE MANUTENÇÃO`;
+            setTimeout(() => {
+                if(btn) btn.innerHTML = `<span>⚡</span> SIMULAR FALHA / RECUPERAR`;
+            }, 1400);
+        }
+    }
+
+    // Adicionar evento ao botão
+    const actionBtn = document.getElementById('toggleHealthBtn');
+    if (actionBtn) {
+        actionBtn.addEventListener('click', cycleRackScenario);
+    }
+
+    // Inicializa render com dados originais e badge atualizado
+    renderRack();
+    updateHeaderStatus();
+
+    // Pequeno detalhe extra: tooltip animado nos leds, já incluso pelo title
+    // Adicionar também contador de potência fictícia - tornar rack mais "bonito" com medidor interativo
+    // (Criar um elemento de watts dinâmico baseado nos status)
+    const rackFooter = document.querySelector('.rack-footer .energy-metrics');
+    if(rackFooter) {
+        // Adicionar métrica de consumo baseado em estado (refinamento)
+        function updatePowerMetric() {
+            let online = currentServers.filter(s => s.status === 'on').length;
+            let warnUnits = currentServers.filter(s => s.status === 'warn').length;
+            // potência base: cada on ~85W, warn ~70W, off ~12W
+            let totalPower = currentServers.reduce((acc, srv) => {
+                if(srv.status === 'on') return acc + 85;
+                if(srv.status === 'warn') return acc + 70;
+                return acc + 12;
+            }, 0);
+            const powerElement = document.querySelector('.metric.power-metric');
+            if(powerElement) {
+                powerElement.innerHTML = `⚡ ${totalPower}W`;
+            } else {
+                // se não existir, criar
+                const newPowerSpan = document.createElement('div');
+                newPowerSpan.className = 'metric power-metric';
+                newPowerSpan.innerHTML = `⚡ ${totalPower}W`;
+                rackFooter.appendChild(newPowerSpan);
+            }
+        }
+        // observer para atualizar sempre que renderizar
+        const origRender = renderRack;
+        window.renderRack = function() {
+            origRender();
+            updatePowerMetric();
+        };
+        renderRack = function() {
+            origRender();
+            updatePowerMetric();
+        }.bind(this);
+        // substituir a referência global de renderRack
+        const superRender = renderRack;
+        renderRack = function() {
+            if (container) {
+                // reuso
+                currentServers.forEach(server => {});
+                superRender();
+                updatePowerMetric();
+            } else {
+                superRender();
+            }
+        };
+        // força atualização inicial
+        updatePowerMetric();
+    }
+    
+    // Corrigir o monkey patch: precisamos manter a referência original sem quebrar o ciclo
+    // Vamos guardar a função original e substituir de forma limpa
+    const originalRender = rende
